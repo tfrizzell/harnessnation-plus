@@ -22,6 +22,7 @@ interface ObjectConstructor {
         keySelector: (item: T, index: number) => K,
     ): Partial<Record<K, Array<T>>>;
 }
+
 interface NavigatorUAData {
     readonly brands: ReadonlyArray<{
         brand: string;

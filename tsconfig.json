@@ -8,7 +8,6 @@
             "@src/*": ["./src/*"],
             "@tests/*": ["./tests/*"]
         },
-        "baseUrl": ".",
         "ignoreDeprecations": "6.0"
     },
     "include": [

@@ -74,7 +74,7 @@ jobs:
         run: pnpm lint
 
       - name: Run unit tests
-        run: pnpm test
+        run: pnpm test:coverage
 
       - name: Build extension
         run: pnpm build

@@ -19,7 +19,11 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],
-            include: ['src/lib/*.ts'],
+            include: [
+                'src/api/*.ts',
+                'src/lib/*.ts',
+                'src/lib/**/*.ts',
+            ],
             exclude: [
                 'src/lib/pdf-lib/*.ts',
                 'src/lib/*.web.ts',

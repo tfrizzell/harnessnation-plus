@@ -24,7 +24,8 @@
     "package:chrome": "gulp package:chrome",
     "package:edge": "gulp package:edge",
     "package:firefox": "gulp package:firefox",
-    "test": "vitest run --coverage",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "watch": "tsc --watch --sourceMap"
   },
