@@ -32,6 +32,24 @@ describe(`getHorse`, () => {
                     age: 21,
                     gender: 'male',
                     stable: 'retired',
+                    starts: 35,
+                    firsts: 17,
+                    seconds: 5,
+                    thirds: 4,
+                    earnings: 769_474,
+                    stakesEarnings: 353_724,
+                    stakesFinalStarts: 7,
+                    stakesFinalFirsts: 1,
+                    stakesFinalSeconds: 0,
+                    stakesFinalThirds: 1,
+                    stakesFinalEarnings: 191_500,
+                    mark: 115.57,
+                    hallOfFame: true,
+                    overallAwardWinner: true,
+                    conferenceAwardWinner: false,
+                    stakesWinner: true,
+                    stakesRunnerUp: false,
+                    stakesThirdPlace: true,
                 }],
                 [151, {
                     id: 151,
@@ -49,6 +67,24 @@ describe(`getHorse`, () => {
                     age: 21,
                     gender: 'female',
                     stable: 'retired',
+                    starts: 86,
+                    firsts: 41,
+                    seconds: 21,
+                    thirds: 10,
+                    earnings: 1_722_625,
+                    stakesEarnings: 573_125,
+                    stakesFinalStarts: 14,
+                    stakesFinalFirsts: 1,
+                    stakesFinalSeconds: 2,
+                    stakesFinalThirds: 5,
+                    stakesFinalEarnings: 367_500,
+                    mark: 111.66,
+                    hallOfFame: false,
+                    overallAwardWinner: false,
+                    conferenceAwardWinner: false,
+                    stakesWinner: true,
+                    stakesRunnerUp: true,
+                    stakesThirdPlace: true,
                 }],
                 [10474, {
                     id: 10474,
@@ -66,6 +102,24 @@ describe(`getHorse`, () => {
                     age: 21,
                     gender: 'male',
                     stable: 'retired',
+                    starts: 15,
+                    firsts: 10,
+                    seconds: 3,
+                    thirds: 2,
+                    earnings: 772_875,
+                    stakesEarnings: 570_375,
+                    stakesFinalStarts: 3,
+                    stakesFinalFirsts: 1,
+                    stakesFinalSeconds: 1,
+                    stakesFinalThirds: 1,
+                    stakesFinalEarnings: 422_500,
+                    mark: 122.63,
+                    hallOfFame: true,
+                    overallAwardWinner: true,
+                    conferenceAwardWinner: true,
+                    stakesWinner: true,
+                    stakesRunnerUp: true,
+                    stakesThirdPlace: true,
                 }],
                 [15729, {
                     id: 15729,
@@ -89,6 +143,24 @@ describe(`getHorse`, () => {
                     age: 21,
                     gender: 'male',
                     stable: 'retired',
+                    starts: 57,
+                    firsts: 22,
+                    seconds: 19,
+                    thirds: 2,
+                    earnings: 1_125_637,
+                    stakesEarnings: 447_137,
+                    stakesFinalStarts: 10,
+                    stakesFinalFirsts: 0,
+                    stakesFinalSeconds: 2,
+                    stakesFinalThirds: 1,
+                    stakesFinalEarnings: 223_750,
+                    mark: 112.43,
+                    hallOfFame: false,
+                    overallAwardWinner: false,
+                    conferenceAwardWinner: true,
+                    stakesWinner: false,
+                    stakesRunnerUp: true,
+                    stakesThirdPlace: true,
                 }],
                 [26326, {
                     id: 26326,
@@ -112,6 +184,24 @@ describe(`getHorse`, () => {
                     age: 21,
                     gender: 'male',
                     stable: 'retired',
+                    starts: 81,
+                    firsts: 29,
+                    seconds: 12,
+                    thirds: 14,
+                    earnings: 2_081_413,
+                    stakesEarnings: 1_495_913,
+                    stakesFinalStarts: 21,
+                    stakesFinalFirsts: 3,
+                    stakesFinalSeconds: 3,
+                    stakesFinalThirds: 3,
+                    stakesFinalEarnings: 895_400,
+                    mark: 111.75,
+                    hallOfFame: false,
+                    overallAwardWinner: false,
+                    conferenceAwardWinner: false,
+                    stakesWinner: true,
+                    stakesRunnerUp: true,
+                    stakesThirdPlace: true,
                 }],
                 [75756, {
                     id: 75756,
@@ -135,14 +225,29 @@ describe(`getHorse`, () => {
                     age: 13,
                     gender: 'male',
                     stable: 'breeding',
+                    starts: 34,
+                    firsts: 15,
+                    seconds: 3,
+                    thirds: 5,
+                    earnings: 960_300,
+                    stakesEarnings: 620_800,
+                    stakesFinalStarts: 6,
+                    stakesFinalFirsts: 1,
+                    stakesFinalSeconds: 1,
+                    stakesFinalThirds: 0,
+                    stakesFinalEarnings: 327_500,
+                    mark: 119.64,
+                    hallOfFame: false,
+                    overallAwardWinner: false,
+                    conferenceAwardWinner: false,
+                    stakesWinner: true,
+                    stakesRunnerUp: true,
+                    stakesThirdPlace: false,
                 }],
             ] as Array<[number, Horse]>
-        )(
-            ([id]: [number, Horse]) => `parses horse data for ID ${id}`,
-            async (id, expected) => {
-                await expect(api.getHorse(id)).resolves.toEqual(expected);
-            }
-        );
+        )('parses horse data for ID %i', async (id, expected) => {
+            await expect(api.getHorse(id)).resolves.toEqual(expected);
+        });
     });
 
     describe('requests', () => {
@@ -221,12 +326,9 @@ describe(`getPedigree`, () => {
                     { id: 15, name: 'Go West', mark: 118.51, hallOfFame: false, overallAwardWinner: true, conferenceAwardWinner: false, stakesWinner: true, stakesRunnerUp: false, stakesThirdPlace: true, type: 'dam', generation: 4, position: 25 },
                 )],
             ] as Array<[number, Array<Ancestor>]>
-        )(
-            ([id]: [number, Array<Ancestor>]) => `parses pedigree data for horse ID ${id}`,
-            async (id, expected) => {
-                await expect(api.getPedigree(id)).resolves.toEqual(expected);
-            }
-        );
+        )('parses pedigree data for horse ID %i', async (id, expected) => {
+            await expect(api.getPedigree(id)).resolves.toEqual(expected);
+        });
     });
 
     describe('requests', () => {
@@ -358,14 +460,11 @@ describe(`getProgenyList`, () => {
                     }
                 ]],
             ] as Array<[number, number, Array<Progeny>]>
-        )(
-            ([id]: [number, number, Array<Progeny>]) => `parses and deduplicates progeny for horse ID ${id}`,
-            async (id, expectedCount, expectedProgeny) => {
-                const progeny = await api.getProgenyList(id);
-                expect(progeny.length).toBe(expectedCount)
-                expect(progeny).toEqual(expect.arrayContaining(expectedProgeny));
-            }
-        );
+        )('parses and deduplicates progeny for horse ID %i', async (id, expectedCount, expectedProgeny) => {
+            const progeny = await api.getProgenyList(id);
+            expect(progeny.length).toBe(expectedCount)
+            expect(progeny).toEqual(expect.arrayContaining(expectedProgeny));
+        });
     });
 
     describe('requests', () => {
@@ -528,12 +627,9 @@ describe(`getProgenyReport`, () => {
                     stakesFinalsEarnings: 1_453_500,
                 }],
             ] as Array<[number, ProgenyReport]>
-        )(
-            ([id]: [number, ProgenyReport]) => `parses progeny report for horse ID ${id}`,
-            async (id, expected) => {
-                await expect(api.getProgenyReport(id)).resolves.toEqual(expected);
-            }
-        );
+        )('parses progeny report for horse ID %i', async (id, expected) => {
+            await expect(api.getProgenyReport(id)).resolves.toEqual(expected);
+        });
     });
 
     describe('requests', () => {
@@ -587,14 +683,11 @@ describe(`getRaceHistory`, () => {
                     { id: 744057, date: new Date('2024-06-30'), conference: 'US', name: 'Romulan Stakes', stake: true, elim: false, age: '3yo', condition: 'Open', gait: 'trot', trackSize: 'full', trackCondition: 'sloppy', purse: 1_000_000, finish: 10, time: 124.68, earnings: 0 },
                 ]],
             ] as Array<[number, number, Array<Race>]>
-        )(
-            ([id]: [number, number, Array<Race>]) => `parses race history for horse ID ${id}`,
-            async (id, expectedCount, expectedRaces) => {
-                const races = await api.getRaceHistory(id);
-                expect(races.length).toBe(expectedCount)
-                expect(races).toEqual(expect.arrayContaining(expectedRaces));
-            }
-        );
+        )('parses race history for horse ID %i', async (id, expectedCount, expectedRaces) => {
+            const races = await api.getRaceHistory(id);
+            expect(races.length).toBe(expectedCount)
+            expect(races).toEqual(expect.arrayContaining(expectedRaces));
+        });
     });
 
     describe('requests', () => {

@@ -1,3 +1,5 @@
+import type { DOMNode } from '@src/vendor/domparser/index.js';
+
 import {
     type AgeCondition,
     type Ancestor,
@@ -12,7 +14,16 @@ import {
 } from '../types/domain/index.js';
 
 import { type CacheStore, IndexedDBCache } from './cache.js';
-import { timeToSeconds, toCacheKey, toHorseGender, toHorseStableStatus } from './converters.js';
+import {
+    parseRecord,
+    timeToSeconds,
+    toCacheKey,
+    toCamelCase,
+    toCurrency,
+    toHorseGender,
+    toHorseStableStatus,
+    toNumber,
+} from './converters.js';
 import { parseHTML, querySelector, querySelectorAll } from './parser.js';
 
 /**
@@ -174,18 +185,17 @@ export class HarnessNationAPI {
 
         const facts = querySelectorAll(doc, '.hn-horse-facts .hn-horse-fact')
             .reduce<DataRecord>((facts, el) => {
-                const label = el.querySelector('dt')?.textContent
-                    .replace(/[^A-Za-z0-9\s]/g, ' ')
-                    .trim()
-                    .toLowerCase()
-                    .replace(/(\S)\s+(\S)/ig, (_, a: string, b: string) => `${a.toLowerCase()}${b.toUpperCase()}`);
+                const label = el.querySelector('dt')?.textContent;
+                const valueEl = el.querySelector('[data-geld-profile-gender]') ?? el.querySelector('dd');
+                let child: DOMNode | null | undefined;
 
-                const value = (
-                    el.querySelector('[data-geld-profile-gender]')
-                    ?? el.querySelector('dd')
-                )?.textContent.trim()
+                while ((child = valueEl?.querySelector('.hn-horse-fact-subvalue')) != null)
+                    valueEl?.removeChild(child);
 
-                return !label ? facts : { ...facts, [label]: value };
+                return !label ? facts : {
+                    ...facts,
+                    [toCamelCase(label)]: valueEl?.textContent.trim(),
+                };
             }, {});
 
         if (
@@ -214,6 +224,26 @@ export class HarnessNationAPI {
                 };
             });
 
+        const performance = querySelectorAll(doc, '.hn-horse-performance .hn-horse-record-card')
+            .reduce<DataRecord>((facts, el) => {
+                const prefix = el.closest('.hn-horse-record-group')?.querySelector('h3')?.textContent.trim();
+                const label = el.querySelector('dt')?.textContent.trim();
+
+                return !label ? facts : {
+                    ...facts,
+                    [toCamelCase(`${prefix} ${label}`)]: el.querySelector('dd')?.textContent.trim(),
+                };
+            }, {});
+
+        const [starts, firsts, seconds, thirds] = parseRecord(performance.lifetimeRecord)
+
+        const [
+            stakesStarts,
+            stakesFirsts,
+            stakesSeconds,
+            stakesThirds
+        ] = parseRecord(performance.lifetimeStakesFinalsRecord);
+
         return {
             id: Number(horseId),
             name: horseName,
@@ -230,6 +260,24 @@ export class HarnessNationAPI {
             age: Number(facts.age),
             gender: toHorseGender(facts.gender),
             stable: toHorseStableStatus(facts.location),
+            starts,
+            firsts,
+            seconds,
+            thirds,
+            earnings: toCurrency(performance.lifetimeEarnings) ?? 0,
+            stakesEarnings: toCurrency(performance.lifetimeStakesEarnings) ?? 0,
+            stakesFinalStarts: stakesStarts,
+            stakesFinalFirsts: stakesFirsts,
+            stakesFinalSeconds: stakesSeconds,
+            stakesFinalThirds: stakesThirds,
+            stakesFinalEarnings: toCurrency(performance.lifetimeStakesFinalsEarnings) ?? 0,
+            mark: !facts.lifetimeMark?.trim() ? null : timeToSeconds(facts.lifetimeMark),
+            hallOfFame: doc.querySelector('.hn-hof-trophy') != null,
+            overallAwardWinner: doc.querySelector('.hn-profile-trophy[aria-label="Overall annual awards"]') != null,
+            conferenceAwardWinner: doc.querySelector('.hn-profile-trophy[aria-label="Conference annual awards"]') != null,
+            stakesWinner: stakesFirsts > 0,
+            stakesRunnerUp: stakesSeconds > 0,
+            stakesThirdPlace: stakesThirds > 0,
         };
     }
 
@@ -302,9 +350,6 @@ export class HarnessNationAPI {
      * @returns A promise that resolves with the horse's progeny.
      */
     async getProgenyList(id: number, refresh: boolean = false): Promise<Array<Progeny>> {
-        const number = (value: string) => Number(value.replace(/,/g, ''));
-        const currency = (value: string) => Number(value.replace(/[$,]/g, ''));
-
         const baseUrl = `https://www.harnessnation.com/horse/${id}/details/progeny?sort=horse_name&direction=asc&per_page=100`;
         const progeny: Array<Progeny> = [];
         const progenyIds: Array<number> = [];
@@ -323,13 +368,11 @@ export class HarnessNationAPI {
 
             for (const row of querySelectorAll(doc, 'table tbody tr')) {
                 const linkEl = querySelector(row, 'th a.hn-horse-link');
-                const horseIdStr = linkEl?.getAttribute('href')?.split('/').pop();
+                const horseId = toNumber(linkEl?.getAttribute('href')?.split('/').pop());
                 const horseName = linkEl?.textContent.trim();
 
-                if (!horseIdStr || !horseName)
+                if (!horseId || !horseName)
                     throw new Error(`Unable to parse progeny list for horse ${id}`);
-
-                const horseId = number(horseIdStr);
 
                 if (progenyIds.includes(horseId))
                     continue;
@@ -352,17 +395,15 @@ export class HarnessNationAPI {
                 const mark = row.children[2].textContent.trim();
 
                 const [
-                    age,
+                    ageString,
                     gender,
                     stable,
                 ] = row.children[3].textContent
                     .match(/(\d+)yo (\S+) · (\S+ Stable)/)
                     ?.slice(1, 4) ?? [];
 
-                const lifetimeRecord = row.children[4].textContent.trim()
-                    .match(/([\d,]+)-([\d,]+)-([\d,]+)-([\d,]+)/)
-                    ?.slice(1)
-                    .map(number);
+                const age = toNumber(ageString);
+                const [starts, firsts, seconds, thirds] = parseRecord(row.children[4].textContent);
 
                 const [
                     earnings,
@@ -389,16 +430,16 @@ export class HarnessNationAPI {
                         dam: refs.dam,
                         breeder: refs.breeder,
                         owner: refs.owner ?? null,
-                        age: number(age),
+                        age,
                         gender: toHorseGender(gender),
                         stable: toHorseStableStatus(stable),
-                        starts: lifetimeRecord?.[0] ?? 0,
-                        firsts: lifetimeRecord?.[1] ?? 0,
-                        seconds: lifetimeRecord?.[2] ?? 0,
-                        thirds: lifetimeRecord?.[3] ?? 0,
-                        earnings: currency(earnings.trim() || '0'),
-                        stakesEarnings: currency(stakesEarnings.trim() || '0'),
-                        stakesFinalEarnings: currency(stakesFinalEarnings.trim() || '0'),
+                        starts,
+                        firsts,
+                        seconds,
+                        thirds,
+                        earnings: toCurrency(earnings) ?? 0,
+                        stakesEarnings: toCurrency(stakesEarnings) ?? 0,
+                        stakesFinalEarnings: toCurrency(stakesFinalEarnings) ?? 0,
                         mark: !mark || mark === '-' ? null : timeToSeconds(mark),
                         hallOfFame: row.querySelector('[aria-label="Hall of Fame"]') != null,
                         overallAwardWinner: row.querySelector('[aria-label="Overall annual awards"]') != null,
@@ -424,9 +465,6 @@ export class HarnessNationAPI {
      * @returns A promise that resolves to the horse's progeny report.
      */
     async getProgenyReport(id: number, refresh: boolean = false): Promise<ProgenyReport> {
-        const number = (value: string) => Number(value.replace(/,/g, ''));
-        const currency = (value: string) => Number(value.replace(/[$,]/g, ''));
-
         const doc = parseHTML(await this.fetch(
             `https://www.harnessnation.com/horse/${id}/details/progeny-report`,
             { refresh }
@@ -447,39 +485,37 @@ export class HarnessNationAPI {
                 return !label ? facts : { ...facts, [label]: value };
             }, {});
 
-        const distribution = data.femaleMale?.split('/').map(number);
+        const distribution = data.femaleMale?.split('/').map(toNumber);
+        const [starts, firsts, seconds, thirds] = parseRecord(data.lifetimeRecord);
 
-        const lifetimeRecord = data.lifetimeRecord
-            ?.match(/([\d,]+)-([\d,]+)-([\d,]+)-([\d,]+)/)
-            ?.slice(1)
-            .map(number);
-
-        const stakesFinalsRecord = data.finalsRecord
-            ?.match(/([\d,]+)-([\d,]+)-([\d,]+)-([\d,]+)/i)
-            ?.slice(1)
-            .map(number);
+        const [
+            stakeStarts,
+            stakeFirsts,
+            stakeSeconds,
+            stakeThirds
+        ] = parseRecord(data.finalsRecord);
 
         return {
-            totalFoals: number(data.totalFoals ?? '0'),
+            totalFoals: toNumber(data.totalFoals) ?? 0,
             totalFemale: distribution?.[0] ?? 0,
             totalMale: distribution?.[1] ?? 0,
-            totalStarters: number(data.starters ?? '0'),
-            totalWinners: number(data.winners ?? '0'),
-            totalPlacers: number(data.placers ?? '0'),
-            totalEarnings: currency(data.totalEarnings ?? '0'),
-            lifetimeStarts: lifetimeRecord?.[0] ?? 0,
-            lifetimeFirsts: lifetimeRecord?.[1] ?? 0,
-            lifetimeSeconds: lifetimeRecord?.[2] ?? 0,
-            lifetimeThirds: lifetimeRecord?.[3] ?? 0,
-            stakesEarnings: currency(data.stakesEarnings ?? '0'),
-            stakesFinalsStarters: number(data.finalStarters ?? '0'),
-            stakesFinalsWinners: number(data.finalWinners ?? '0'),
-            stakesFinalsPlacers: number(data.finalPlacers ?? '0'),
-            stakesFinalsStarts: stakesFinalsRecord?.[0] ?? 0,
-            stakesFinalsFirsts: stakesFinalsRecord?.[1] ?? 0,
-            stakesFinalsSeconds: stakesFinalsRecord?.[2] ?? 0,
-            stakesFinalsThirds: stakesFinalsRecord?.[3] ?? 0,
-            stakesFinalsEarnings: currency(data.stakesFinalEarnings ?? '0'),
+            totalStarters: toNumber(data.starters) ?? 0,
+            totalWinners: toNumber(data.winners) ?? 0,
+            totalPlacers: toNumber(data.placers) ?? 0,
+            totalEarnings: toCurrency(data.totalEarnings) ?? 0,
+            lifetimeStarts: starts,
+            lifetimeFirsts: firsts,
+            lifetimeSeconds: seconds,
+            lifetimeThirds: thirds,
+            stakesEarnings: toCurrency(data.stakesEarnings) ?? 0,
+            stakesFinalsStarters: toNumber(data.finalStarters) ?? 0,
+            stakesFinalsWinners: toNumber(data.finalWinners) ?? 0,
+            stakesFinalsPlacers: toNumber(data.finalPlacers) ?? 0,
+            stakesFinalsStarts: stakeStarts,
+            stakesFinalsFirsts: stakeFirsts,
+            stakesFinalsSeconds: stakeSeconds,
+            stakesFinalsThirds: stakeThirds,
+            stakesFinalsEarnings: toCurrency(data.stakesFinalEarnings) ?? 0,
         };
     }
 
@@ -507,7 +543,7 @@ export class HarnessNationAPI {
                 if (!titleEl || !metaEls || !dateEl || !clockEl)
                     throw new Error(`Unable to parse race history for horse ${id}`);
 
-                const raceId = titleEl.getAttribute('href')?.split('/').pop();
+                const raceId = toNumber(titleEl.getAttribute('href')?.split('/').pop());
 
                 const conference = dateEl.querySelector('img')
                     ?.getAttribute('src')
@@ -516,15 +552,16 @@ export class HarnessNationAPI {
 
                 const [age, condition] = metaEls[0].textContent.split(' ', 2);
                 const elim = metaEls.length === 6 ? metaEls.splice(4, 1) : undefined;
-                const finish = clockEl.querySelector('.hn-horse-race-place')?.textContent.trim().replace(/[a-z]+$/i, '');
+                const purse = toCurrency(metaEls[4].textContent);
+                const finish = toNumber(clockEl.querySelector('.hn-horse-race-place')?.textContent);
                 const time = clockEl.querySelector('.hn-horse-race-time')?.textContent.trim();
-                const earnings = clockEl.querySelector('.hn-horse-race-earnings')?.textContent.trim().replace(/^[^$]*\$/, '$').replace(/[$,]/g, '');
+                const earnings = toCurrency(clockEl.querySelector('.hn-horse-race-earnings')?.textContent.replace('Purse earnings:', ''));
 
-                if (!raceId || !conference || !finish || !time)
+                if (!raceId || !conference || !purse || !finish || !time)
                     throw new Error(`Unable to parse race history for horse ${id}`);
 
                 return {
-                    id: Number(raceId),
+                    id: raceId,
                     date: new Date(dateEl.textContent.trim().replace(/^\S*\s+(\S+)\s+(\d+)\S*,\s+(\d+)$/, '$1 $2, $3')),
                     conference: conference as Conference,
                     name: elim != null ? titleEl.textContent.trim().replace(/ Elim$/, '') : titleEl.textContent.trim(),
@@ -535,10 +572,10 @@ export class HarnessNationAPI {
                     gait: metaEls[1].textContent.trim().toLowerCase() === 'trotting' ? 'trot' : 'pace',
                     trackSize: metaEls[2].textContent.trim().toLowerCase().replace(/ mile$/, '') as TrackSize,
                     trackCondition: metaEls[3].textContent.trim().toLowerCase(),
-                    purse: Number(metaEls[4].textContent.replace(/[$,]/g, '')),
-                    finish: Number(finish),
+                    purse,
+                    finish,
                     time: timeToSeconds(time),
-                    earnings: Number(earnings ?? '0'),
+                    earnings: earnings ?? 0,
                 };
             }
         );
