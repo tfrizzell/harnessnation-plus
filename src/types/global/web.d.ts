@@ -1,3 +1,4 @@
+import DataTables, { DataTablesMode } from '../../lib/data-tables';
 import Events, { EventType } from '../../lib/events';
 import { regexEscape } from '../../lib/utils';
 

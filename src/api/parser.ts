@@ -39,8 +39,15 @@ export function querySelector(element: RootNode | ElementAPI, selector: string):
 
     const [root, ...descendants] = parts;
     const remainder = descendants.join(' ');
-    const el = element.querySelector(root);
-    return el == null ? null : querySelector(el, remainder);
+
+    for (const parent of querySelectorAll(element, root)) {
+        const el = querySelector(parent, remainder);
+
+        if (el != null)
+            return el;
+    }
+
+    return null;
 }
 
 /**

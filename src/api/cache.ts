@@ -169,7 +169,10 @@ export class IndexedDBCache implements CacheStore {
                     });
 
                     db.addEventListener('versionchange', () => {
-                        db.close();
+                        if (this.#db === db)
+                            this.#db = undefined;
+
+                        db.close();                        
                     });
 
                     resolve();

@@ -311,7 +311,7 @@ export class HarnessNationAPI {
         let pages = 1
 
         for (let page = 1; page <= pages; page++) {
-            const html = await this.#fetch(
+            const html = await this.fetch(
                 `${baseUrl}&page=${page}`,
                 { refresh }
             );
@@ -579,10 +579,13 @@ export class HarnessNationAPI {
         this.#lastRequestAt = new Date();
         this.#requestCount++;
 
-        const res = await fetch(input, {
-            referrer: 'https://www.harnessnation.com/',
-            ...fetchInit
-        });
+        const res = await fetch(
+            input instanceof globalThis.Request ? input.clone() : input,
+            {
+                referrer: 'https://www.harnessnation.com/',
+                ...fetchInit
+            }
+        );
 
         if (!res.ok) {
             if (!this.#shouldRetry(res.status, init))
@@ -593,7 +596,9 @@ export class HarnessNationAPI {
         }
 
         const html = await res.text();
-        this.#retryCount = 0;
+
+        if (this.#backoff == null)
+            this.#retryCount = 0;
 
         return html
             .replace(/&nbsp;|&#160;|\u00a0/g, ' ')
