@@ -1,0 +1,430 @@
+<div class="space-y-3" data-horse-detail-title="Progeny Report" data-horse-detail-eyebrow="Anndrovette">
+                    <div class="space-y-4" data-progeny-content>
+    <form action="https://www.harnessnation.com/horse/151/details/progeny-report" method="GET" data-progeny-filters
+    class="rounded-xl border border-hn-rule bg-hn-panel p-3 sm:p-4">
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <ui-field class="min-w-0 [&amp;:not(:has([data-flux-field])):has([data-flux-control][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-radio-group][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-checkbox-group][disabled])&gt;[data-flux-label]]:opacity-50 block *:data-flux-label:mb-3 [&amp;&gt;[data-flux-label]:has(+[data-flux-description])]:mb-2 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mt-0 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mb-3 [&amp;&gt;*:not([data-flux-label])+[data-flux-description]]:mt-3" data-flux-field>
+    <ui-label class="inline-flex items-center text-sm font-medium  [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white [&amp;:has([data-flux-label-trailing])]:flex" data-flux-label>
+    Age Group
+
+    
+    
+    </ui-label>
+    <ui-select
+    clear="close esc select"
+        filter="filter" class="w-full border-0 p-0 bg-transparent"
+     name="age"     data-flux-control
+    data-flux-select
+>
+            <button type="button" class="group/select-button cursor-default py-2 overflow-hidden flex items-center shadow-xs bg-white dark:bg-white/10 dark:disabled:bg-white/[7%] disabled:shadow-none h-10 text-base sm:text-sm rounded-lg px-3 block w-full border border-zinc-200 border-b-zinc-300/80 dark:border-white/10"  data-flux-group-target data-flux-select-button>
+            <ui-selected x-ignore wire:ignore class="truncate flex gap-2 text-start flex-1 text-zinc-700 [[disabled]_&amp;]:text-zinc-500 dark:text-zinc-300 dark:[[disabled]_&amp;]:text-zinc-400">
+    <template name="placeholder">
+        <span class="text-zinc-400 [[disabled]_&]:text-zinc-400/70 dark:text-zinc-400 dark:[[disabled]_&]:text-zinc-500" data-flux-select-placeholder>
+            
+        </span>
+    </template>
+
+    <template name="overflow" max="1" >
+        <div><slot name="count"></slot> selected</div>
+    </template>
+</ui-selected>
+    
+    
+    <span class="hn-fa-icon shrink-0 [:where(&amp;)]:inline-flex [:where(&amp;)]:size-5 ms-2 -me-1 text-zinc-400/75 [[data-flux-select-button]:hover_&]:text-zinc-800 [[disabled]_&]:text-zinc-200! dark:text-white/60 dark:[[data-flux-select-button]:hover_&]:text-white dark:[[disabled]_&]:text-white/40!" data-flux-icon="data-flux-icon" data-slot="icon"
+      data-fontawesome-icon="chevron-down" aria-hidden="true">
+    <i class="fa-solid fa-chevron-down"></i>
+</span>
+</button>
+    
+    <ui-options popover="manual" class="[:where(&amp;)]:min-w-48 [:where(&amp;)]:max-h-[20rem] p-[.3125rem] scroll-py-[.3125rem] rounded-lg shadow-xs border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-700" data-flux-options>
+        <ui-option
+     value=""                 class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400" selected="selected"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    All Age Groups
+
+    </ui-option>
+                    <ui-option
+     value="3+"      wire:key="3+"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Three-Year-Olds &amp; Up
+
+    </ui-option>
+                    <ui-option
+     value="2"      wire:key="2"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Two-Year-Olds
+
+    </ui-option>
+                    <ui-option
+     value="3"      wire:key="3"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Three-Year-Olds
+
+    </ui-option>
+                    <ui-option
+     value="4-5"      wire:key="4-5"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Four &amp; Five-Year-Olds
+
+    </ui-option>
+                    <ui-option
+     value="6+"      wire:key="6+"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Six-Year-Olds &amp; Up
+
+    </ui-option>
+    </ui-options>
+</ui-select>
+    <div role="alert" aria-live="polite" aria-atomic="true" class="mt-3 text-sm font-medium text-red-500 dark:text-red-400 hidden" data-flux-error>
+    </div>
+</ui-field>
+                    <ui-field class="min-w-0 [&amp;:not(:has([data-flux-field])):has([data-flux-control][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-radio-group][disabled])&gt;[data-flux-label]]:opacity-50 [&amp;:has(&gt;[data-flux-checkbox-group][disabled])&gt;[data-flux-label]]:opacity-50 block *:data-flux-label:mb-3 [&amp;&gt;[data-flux-label]:has(+[data-flux-description])]:mb-2 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mt-0 [&amp;&gt;[data-flux-label]+[data-flux-description]]:mb-3 [&amp;&gt;*:not([data-flux-label])+[data-flux-description]]:mt-3" data-flux-field>
+    <ui-label class="inline-flex items-center text-sm font-medium  [:where(&amp;)]:text-zinc-800 [:where(&amp;)]:dark:text-white [&amp;:has([data-flux-label-trailing])]:flex" data-flux-label>
+    Gender
+
+    
+    
+    </ui-label>
+    <ui-select
+    clear="close esc select"
+        filter="filter" class="w-full border-0 p-0 bg-transparent"
+     name="gender"     data-flux-control
+    data-flux-select
+>
+            <button type="button" class="group/select-button cursor-default py-2 overflow-hidden flex items-center shadow-xs bg-white dark:bg-white/10 dark:disabled:bg-white/[7%] disabled:shadow-none h-10 text-base sm:text-sm rounded-lg px-3 block w-full border border-zinc-200 border-b-zinc-300/80 dark:border-white/10"  data-flux-group-target data-flux-select-button>
+            <ui-selected x-ignore wire:ignore class="truncate flex gap-2 text-start flex-1 text-zinc-700 [[disabled]_&amp;]:text-zinc-500 dark:text-zinc-300 dark:[[disabled]_&amp;]:text-zinc-400">
+    <template name="placeholder">
+        <span class="text-zinc-400 [[disabled]_&]:text-zinc-400/70 dark:text-zinc-400 dark:[[disabled]_&]:text-zinc-500" data-flux-select-placeholder>
+            
+        </span>
+    </template>
+
+    <template name="overflow" max="1" >
+        <div><slot name="count"></slot> selected</div>
+    </template>
+</ui-selected>
+    
+    
+    <span class="hn-fa-icon shrink-0 [:where(&amp;)]:inline-flex [:where(&amp;)]:size-5 ms-2 -me-1 text-zinc-400/75 [[data-flux-select-button]:hover_&]:text-zinc-800 [[disabled]_&]:text-zinc-200! dark:text-white/60 dark:[[data-flux-select-button]:hover_&]:text-white dark:[[disabled]_&]:text-white/40!" data-flux-icon="data-flux-icon" data-slot="icon"
+      data-fontawesome-icon="chevron-down" aria-hidden="true">
+    <i class="fa-solid fa-chevron-down"></i>
+</span>
+</button>
+    
+    <ui-options popover="manual" class="[:where(&amp;)]:min-w-48 [:where(&amp;)]:max-h-[20rem] p-[.3125rem] scroll-py-[.3125rem] rounded-lg shadow-xs border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-700" data-flux-options>
+        <ui-option
+     value=""                 class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400" selected="selected"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    All Genders
+
+    </ui-option>
+                    <ui-option
+     value="intact"      wire:key="intact"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Colts &amp; Stallions Only
+
+    </ui-option>
+                    <ui-option
+     value="female"      wire:key="female"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Females Only
+
+    </ui-option>
+                    <ui-option
+     value="2"      wire:key="2"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Geldings Only
+
+    </ui-option>
+                    <ui-option
+     value="male"      wire:key="male"             class="group/option overflow-hidden data-hidden:hidden group flex items-center px-2 py-1.5 w-full focus:outline-hidden rounded-md text-start text-sm font-medium select-none text-zinc-800 data-active:bg-zinc-100 [&amp;[disabled]]:text-zinc-400 dark:text-white dark:data-active:bg-zinc-600 dark:[&amp;[disabled]]:text-zinc-400"
+    data-flux-option
+>
+    <div class="w-6 shrink-0 [ui-selected_&]:hidden">
+        <span class="invisible inline-flex items-center text-accent-content [ui-option[data-selected]_&]:visible" data-flux-option-check>
+    <i class="fas fa-check" aria-hidden="true"></i>
+</span>
+    </div>
+
+    Males Only
+
+    </ui-option>
+    </ui-options>
+</ui-select>
+    <div role="alert" aria-live="polite" aria-atomic="true" class="mt-3 text-sm font-medium text-red-500 dark:text-red-400 hidden" data-flux-error>
+    </div>
+</ui-field>
+                    </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button type="submit" class="relative items-center font-medium justify-center gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none justify-center h-8 text-sm rounded-md px-3 inline-flex  bg-zinc-800/5 hover:bg-zinc-800/10 dark:bg-white/10 dark:hover:bg-white/20 text-zinc-800 dark:text-white   [[data-flux-button-group]_&amp;]:border-e [:is([data-flux-button-group]&gt;&amp;:last-child,_[data-flux-button-group]_:last-child&gt;&amp;)]:border-e-0 [[data-flux-button-group]_&amp;]:border-zinc-200/80 dark:[[data-flux-button-group]_&amp;]:border-zinc-900/50 *:transition-opacity [&amp;[disabled]&gt;:not([data-flux-loading-indicator])]:opacity-0 [&amp;[disabled]&gt;[data-flux-loading-indicator]]:opacity-100 [&amp;[disabled]]:pointer-events-none" data-flux-button="data-flux-button" data-flux-group-target="data-flux-group-target">
+        <div class="absolute inset-0 flex items-center justify-center opacity-0" data-flux-loading-indicator>
+                <span class="hn-fa-icon shrink-0 [:where(&amp;)]:inline-flex [:where(&amp;)]:size-4 motion-safe:animate-spin" data-flux-icon="data-flux-icon" data-slot="icon"
+      data-fontawesome-icon="circle-notch" aria-hidden="true">
+    <i class="fa-solid fa-circle-notch"></i>
+</span>
+            </div>
+        
+        
+                    
+            
+            <span>Apply filters</span>
+    </button>
+        <a href="https://www.harnessnation.com/horse/151/details/progeny-report" data-flux-button="data-flux-button" class="relative items-center font-medium justify-center gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none justify-center h-8 text-sm rounded-md px-3 inline-flex  bg-transparent hover:bg-zinc-800/5 dark:hover:bg-white/15 text-zinc-800 dark:text-white" data-progeny-navigation="data-progeny-navigation">
+        Reset filters
+    </a>
+        <span data-progeny-refreshing role="status" hidden class="text-xs font-semibold text-hn-muted">Refreshing…</span>
+    </div>
+    <p data-progeny-error role="alert" class="mt-2 text-sm text-hn-danger" hidden></p>
+</form>
+                    <section class="hn-horse-record-group">
+    <h3 class="hn-horse-record-heading">Lifetime Progeny</h3>
+    <dl class="hn-horse-records">
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Total Foals</dt>
+                <dd>
+                    6
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Starters</dt>
+                <dd>
+                    5
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Winners</dt>
+                <dd>
+                    4
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Placers</dt>
+                <dd>
+                    4
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Female / Male</dt>
+                <dd>
+                    4 / 2
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Total Earnings</dt>
+                <dd>
+                    $742,400
+                                    </dd>
+            </div>
+            </dl>
+</section>
+        <section class="hn-horse-record-group">
+    <h3 class="hn-horse-record-heading">Racing Performance</h3>
+    <dl class="hn-horse-records">
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Lifetime Record</dt>
+                <dd>
+                    82–39–19–13
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Starters Among 2yo+ Foals</dt>
+                <dd>
+                    83.3%
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Winner Rate</dt>
+                <dd>
+                    80.0%
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Placer Rate</dt>
+                <dd>
+                    80.0%
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Earnings per Starter</dt>
+                <dd>
+                    $148,480
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Stakes Earnings</dt>
+                <dd>
+                    $0
+                                    </dd>
+            </div>
+            </dl>
+</section>
+        <section class="rounded-xl border border-hn-rule bg-hn-panel p-3 sm:p-4">
+            <h3 class="hn-horse-label">Leading Progeny</h3>
+            <div class="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                                    <div class="rounded-lg border border-hn-rule p-2.5">
+                        <p class="hn-horse-label">Most Wins</p>
+                                                    <a class="hn-horse-link font-bold" href="https://www.harnessnation.com/horse/23566"
+                                data-horse-quick-view="/horse/23566/quick-view">Keno Apex</a>
+                            <p class="text-sm font-semibold">14 wins</p>
+                                            </div>
+                                    <div class="rounded-lg border border-hn-rule p-2.5">
+                        <p class="hn-horse-label">Fastest</p>
+                                                    <a class="hn-horse-link font-bold" href="https://www.harnessnation.com/horse/23566"
+                                data-horse-quick-view="/horse/23566/quick-view">Keno Apex</a>
+                            <p class="text-sm font-semibold">1:52.49</p>
+                                            </div>
+                                    <div class="rounded-lg border border-hn-rule p-2.5">
+                        <p class="hn-horse-label">Highest Earner</p>
+                                                    <a class="hn-horse-link font-bold" href="https://www.harnessnation.com/horse/19384"
+                                data-horse-quick-view="/horse/19384/quick-view">Hysteria Apex</a>
+                            <p class="text-sm font-semibold">$308,650</p>
+                                            </div>
+                                    <div class="rounded-lg border border-hn-rule p-2.5">
+                        <p class="hn-horse-label">Top Stakes Earner</p>
+                                                    <p class="text-sm text-hn-muted">No qualifying progeny</p>
+                                            </div>
+                            </div>
+        </section>
+        <section class="hn-horse-record-group">
+    <h3 class="hn-horse-record-heading">Stakes Finals</h3>
+    <dl class="hn-horse-records">
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Final Starters</dt>
+                <dd>
+                    0
+                                            <span class="mt-1 block text-xs font-semibold text-hn-muted">0.0% of starters</span>
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Final Winners</dt>
+                <dd>
+                    0
+                                            <span class="mt-1 block text-xs font-semibold text-hn-muted">0.0% of starters</span>
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Final Placers</dt>
+                <dd>
+                    0
+                                            <span class="mt-1 block text-xs font-semibold text-hn-muted">0.0% of starters</span>
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Finals Record</dt>
+                <dd>
+                    0–0–0–0
+                                    </dd>
+            </div>
+                    <div class="hn-horse-record-card">
+                <dt class="hn-horse-label">Stakes Final Earnings</dt>
+                <dd>
+                    $0
+                                    </dd>
+            </div>
+            </dl>
+</section>
+        <section class="rounded-xl border border-hn-rule bg-hn-panel p-3 sm:p-4">
+            <h3 class="hn-horse-label">Mile Mark Distribution</h3>
+                            <dl class="mt-2 grid gap-2 sm:grid-cols-2">
+                                            <div class="rounded-lg border border-hn-rule p-2.5 text-sm">
+                            <div class="flex justify-between gap-2">
+                                <dt>Under 1:55</dt>
+                                <dd class="font-bold">4 · 100.0%</dd>
+                            </div>
+                            <meter class="mt-1 w-full accent-accent" min="0" max="4" value="4" aria-label="Under 1:55"></meter>
+                        </div>
+                                            <div class="rounded-lg border border-hn-rule p-2.5 text-sm">
+                            <div class="flex justify-between gap-2">
+                                <dt>1:55 to under 2:00</dt>
+                                <dd class="font-bold">0 · 0.0%</dd>
+                            </div>
+                            <meter class="mt-1 w-full accent-accent" min="0" max="4" value="0" aria-label="1:55 to under 2:00"></meter>
+                        </div>
+                                            <div class="rounded-lg border border-hn-rule p-2.5 text-sm">
+                            <div class="flex justify-between gap-2">
+                                <dt>2:00 to under 2:05</dt>
+                                <dd class="font-bold">0 · 0.0%</dd>
+                            </div>
+                            <meter class="mt-1 w-full accent-accent" min="0" max="4" value="0" aria-label="2:00 to under 2:05"></meter>
+                        </div>
+                                            <div class="rounded-lg border border-hn-rule p-2.5 text-sm">
+                            <div class="flex justify-between gap-2">
+                                <dt>2:05 or slower</dt>
+                                <dd class="font-bold">0 · 0.0%</dd>
+                            </div>
+                            <meter class="mt-1 w-full accent-accent" min="0" max="4" value="0" aria-label="2:05 or slower"></meter>
+                        </div>
+                                    </dl>
+                    </section>
+    </div>
+            </div>

@@ -27,4 +27,7 @@ reviews:
             - @tests
             - any test-only modules (.test, .spec)
 
+        4. Code under src/vendor/** are externally sourced vendor libraries. They should not be
+           scrutinized.
+
         If any rule is violated, explicitly request changes (not just a comment).
