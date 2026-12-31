@@ -1,23 +1,28 @@
+import { api } from '../../api/index.js';
 import { ActionType, sendAction } from '../../lib/actions.js';
-import { DataTablesMode } from '../../lib/data-tables.js';
-import api from '../../lib/harnessnation.js';
-import { DataTablesDisplayUnits, StudFeeFormula, default as defaultSettings } from '../../lib/settings.js';
-import { Paths, ValueAt } from '../../types/paths.js';
+import { Settings, StudFeeFormula, defaultSettings } from '../../lib/settings.js';
 import { bindDialogEventListeners } from './dialogs.js';
+
+export type Paths<T> = {
+    [K in keyof T & string]:
+    T[K] extends object
+    ? K | `${K}.${Paths<T[K]>}`
+    : K;
+}[keyof T & string];
+
+export type ValueAt<T, P extends string> =
+    P extends `${infer K}.${infer Rest}`
+    ? K extends keyof T
+    ? ValueAt<T[K], Rest>
+    : never
+    : P extends keyof T
+    ? T[P]
+    : never;
 
 const settings = await chrome.storage.sync.get<Settings>()
     .catch(() => structuredClone(defaultSettings));
 
 function getSetting<P extends Paths<Settings>>(path: P): ValueAt<Settings, P> {
-    if (/^dt\..*?\.duration$/.test(path)) {
-        const data = getSettingValue(path.split('.').slice(0, -1).join('.') as Paths<Settings>) as DataTablesSettings;
-        return (data.duration / data.displayUnits) as ValueAt<Settings, P>;
-    }
-
-    return getSettingValue(path);
-}
-
-function getSettingValue<P extends Paths<Settings>>(path: P): ValueAt<Settings, P> {
     return path
         .split('.')
         .reduce<unknown>(
@@ -108,27 +113,6 @@ function populateOptions(select: HTMLSelectElement): void {
 
     // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
     switch (select.getAttribute('name')?.replace(/^settings\./, '')) {
-        case 'dt.breeding.displayUnits':
-        case 'dt.main.displayUnits':
-        case 'dt.progeny.displayUnits':
-            options.push(
-                { value: DataTablesDisplayUnits.Minutes, label: 'Minute(s)' },
-                { value: DataTablesDisplayUnits.Hours, label: 'Hour(s)' },
-                { value: DataTablesDisplayUnits.Days, label: 'Day(s)', default: true },
-                { value: DataTablesDisplayUnits.Weeks, label: 'Week(s)' },
-                { value: DataTablesDisplayUnits.Years, label: 'Year(s)' },
-            );
-            break;
-
-        case 'dt.breeding.mode':
-        case 'dt.main.mode':
-        case 'dt.progeny.mode':
-            options.push(
-                { value: DataTablesMode.Default, label: 'Site Default', default: true },
-                { value: DataTablesMode.Custom, label: 'Custom' },
-            );
-            break;
-
         case 'stallions.registry.maxGenerations':
             options.push(2, 3, 4, 5);
             break;
@@ -223,14 +207,6 @@ function setSetting<P extends Paths<Settings>>(path: P, value: ValueAt<Settings,
 
         default:
             obj[lastKey] = value;
-    }
-
-    if (path.match(/^dt\..*?\.duration$/)) {
-        const data = obj as unknown as DataTablesSettings;
-        data.duration = data.duration * data.displayUnits;
-    } else if (path.match(/^dt\..*?\.displayUnits$/)) {
-        const data = obj as unknown as DataTablesSettings;
-        data.duration = data.duration * data.displayUnits / (prevValue as number);
     }
 
     void chrome.storage.sync.set(settings);

@@ -1,68 +1,51 @@
-import { DataTablesMode } from './data-tables.js';
-
-export enum DataTablesDisplayUnits {
-    Minutes = 60,
-    Hours = 3600,
-    Days = 86400,
-    Weeks = 604800,
-    Years = 31557600,
-}
-
-export interface DataTablesSettings {
-    enabled: boolean;
-    mode: DataTablesMode;
-    duration: number;
-    displayUnits: DataTablesDisplayUnits;
-}
-
+/**
+ * Represents the application's user-configurable settings.
+ */
 export interface Settings {
-    dt: {
-        breeding: DataTablesSettings;
-        main: DataTablesSettings;
-        progeny: DataTablesSettings;
-    };
-
+    /** Settings related to stallion management and registration. */
     stallions: {
+        /** Settings for managing stallions and their stud fees. */
         management: StallionManagementSettings;
+
+        /** Settings for stallion registry and bloodline searches. */
         registry: StallionRegistrySettings;
     };
 }
 
+/**
+ * Settings related to stallion management.
+ */
 export interface StallionManagementSettings {
+    /** The formula used to calculate stallion stud fees. */
     formula: StudFeeFormula;
 }
 
+/**
+ * Settings related to the stallion registry.
+ */
 export interface StallionRegistrySettings {
+    /** Whether bloodline searches are enabled. */
     bloodlineSearch: boolean;
+
+    /** The maximum number of generations to include in bloodline searches. */
     maxGenerations: number;
 }
 
+/**
+ * Defines the available formulas for calculating stallion stud fees.
+ */
 export enum StudFeeFormula {
+    /** Uses the Apex stud fee formula. */
     Apex = 'FORMULA_APEX',
+
+    /** Uses the Ridge stud fee formula. */
     Ridge = 'FORMULA_RIDGE',
 }
 
+/**
+ * Provides the default application settings.
+ */
 export const defaultSettings: Settings = {
-    dt: {
-        breeding: {
-            enabled: true,
-            mode: DataTablesMode.Default,
-            duration: 1 * DataTablesDisplayUnits.Years,
-            displayUnits: DataTablesDisplayUnits.Years,
-        },
-        main: {
-            enabled: true,
-            mode: DataTablesMode.Default,
-            duration: 1 * DataTablesDisplayUnits.Years,
-            displayUnits: DataTablesDisplayUnits.Years,
-        },
-        progeny: {
-            enabled: true,
-            mode: DataTablesMode.Default,
-            duration: 1 * DataTablesDisplayUnits.Years,
-            displayUnits: DataTablesDisplayUnits.Years,
-        },
-    },
     stallions: {
         management: {
             formula: StudFeeFormula.Apex,
@@ -72,6 +55,4 @@ export const defaultSettings: Settings = {
             maxGenerations: 4,
         },
     },
-}
-
-export default defaultSettings;
+};
