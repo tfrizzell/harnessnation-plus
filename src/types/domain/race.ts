@@ -1,24 +1,24 @@
+import type { Gait } from './gait.js';
+import type { TrackSize } from './track.js';
+
 import { seasonsBetween } from '../../lib/utils.js';
 
 /**
  * Represents an age restriction or eligibility range for a race.
  */
-export type AgeCondition = '2yo' | '3yo' | '2-4yo' | '4-5yo' | '5yo+' | '6yo+';
+export type AgeCondition =
+    | '2yo'
+    | '2-4yo'
+    | '3yo'
+    | '4-5yo'
+    | '4yo+'
+    | '5yo+'
+    | '6yo+';
 
 /**
  * Identifies the conference associated with a race.
  */
 export type Conference = 'AU' | 'CA' | 'EU' | 'US';
-
-/**
- * Represents the racing gait required for a race.
- */
-export type GaitCondition = 'trot' | 'pace';
-
-/**
- * Identifies the size of a racing track.
- */
-export type TrackSize = 'full' | 'half';
 
 /**
  * Represents a race, including its conditions, track information, purse,
@@ -52,7 +52,7 @@ export interface Race {
     condition: string;
 
     /** The gait of the race. */
-    gait: GaitCondition;
+    gait: Gait;
 
     /** The size classification of the track. */
     trackSize: TrackSize;

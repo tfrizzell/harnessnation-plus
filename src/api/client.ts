@@ -1,33 +1,32 @@
-import type { DOMNode } from '@src/vendor/domparser/index.js';
+import type { Ancestor, Horse, HorseReference, Progeny, ProgenyReport, StableReference } from '@domain';
+import type { DOMNode } from '@vendor/domparser';
+import type { CacheStore } from './cache';
 
-import {
-    type AgeCondition,
-    type Ancestor,
-    type Conference,
-    type Horse,
-    type HorseReference,
-    type Progeny,
-    type ProgenyReport,
-    RaceList,
-    StableReference,
-    type TrackSize,
-} from '../types/domain/index.js';
+import { RaceList } from '../types/domain/index.js';
+import { IndexedDBCache } from './cache.js';
 
-import { type CacheStore, IndexedDBCache } from './cache.js';
 import {
     parseRecord,
     timeToSeconds,
     toCacheKey,
     toCamelCase,
     toCurrency,
+    toHorseBreedingGrade,
+    toHorseGait,
     toHorseGender,
-    toHorseStableStatus,
+    toHorseBarn,
+    toTrackSize,
     toNumber,
+    toConference,
+    toAgeCondition,
 } from './converters.js';
+
 import { parseHTML, querySelector, querySelectorAll } from './parser.js';
 
 /**
- * Represents a record of string values, where individual fields may be undefined.
+ * Represents a record of string values keyed by field name.
+ *
+ * Individual fields may be undefined when their values cannot be extracted.
  */
 type DataRecord = Record<string, string | undefined>;
 
@@ -53,8 +52,7 @@ type HorseReferences = {
  */
 export interface HarnessNationAPIOptions {
     /**
-     * Minimum cooling period in milliseconds after receiving a
-     * `429 Too Many Requests` response.
+     * Minimum cooling period in milliseconds after receiving a `429 Too Many Requests` response.
      *
      * Must be at least 5,000ms. Defaults to 15,000ms.
      */
@@ -69,8 +67,8 @@ export interface HarnessNationAPIOptions {
 }
 
 /**
- * Extends the native {@link RequestInit} interface with additional
- * options for response caching and automatic retry handling.
+ * Extends the native {@link RequestInit} interface with additional options for response caching
+ * and automatic retry handling.
  */
 export interface HarnessNationAPIRequestInit extends RequestInit {
     /**
@@ -88,8 +86,8 @@ export interface HarnessNationAPIRequestInit extends RequestInit {
     refresh?: boolean;
 
     /**
-     * Determines whether a response with the specified HTTP status code
-     * should trigger an automatic retry.
+     * Determines whether a response with the specified HTTP status code should trigger an
+     * automatic retry.
      *
      * When omitted, the client uses its default retryable status codes.
      */
@@ -97,7 +95,9 @@ export interface HarnessNationAPIRequestInit extends RequestInit {
 }
 
 /**
- * Client interface for managing, routing, and caching HTTP requests to HarnessNation.
+ * Client for fetching and parsing HarnessNation resources.
+ *
+ * Provides response caching, automatic retry handling, and HTML normalization.
  */
 export class HarnessNationAPI {
     readonly #backoffBaseDelay: number = 15_000;
@@ -110,8 +110,8 @@ export class HarnessNationAPI {
 
     /**
      * Initializes a new HarnessNation API client instance.
-     * 
-     * @param options - Configuration overrides for cache life and backoff behaviors.
+     *
+     * @param options Configuration overrides for request backoff and response caching.
      */
     constructor(options: HarnessNationAPIOptions = {}) {
         if (options.backoffBaseDelay != null && options.backoffBaseDelay < 5_000)
@@ -121,26 +121,29 @@ export class HarnessNationAPI {
         this.#cache = new IndexedDBCache(options.cacheTTL);
     }
 
-    /** @returns Timestamp of the last outbound request dispatch, if any. */
+    /** @returns The date and time of the most recent outbound request, if any. */
     get lastRequestAt(): Date | undefined {
         return this.#lastRequestAt;
     }
 
-    /** @returns Total accumulation of requests executed during this instantiation lifecycle. */
+    /**
+     * @returns The total number of outbound requests dispatched during this instance's lifetime.
+     */
     get requestCount(): number {
         return this.#requestCount;
     }
 
     /**
-     * Fetches a resource using the native Fetch API, with automatic retry handling,
-     * response caching, and HTML normalization.
+     * Fetches a resource using the native Fetch API, with automatic retry handling, response
+     * caching, and HTML normalization.
      *
-     * Cached responses are returned when available unless the cache entry has expired.
+     * Returns a cached response when available and caching has not been bypassed. Fresh
+     * responses are stored in the cache.
      *
-     * @param input - The URL or request to fetch.
-     * @param init - Optional fetch configuration, including request headers and options.
-     * @returns A promise that resolves to the normalized response HTML.
-     * @throws If the request fails or the server returns a non-retriable response.
+     * @param input The URL or request to fetch.
+     * @param init Optional fetch configuration, including caching and retry options.
+     * @returns A promise resolving to the normalized response HTML.
+     * @throws {Error} If the request fails or a non-retriable HTTP response is received.
      */
     async fetch(
         input: string | URL | globalThis.Request,
@@ -161,12 +164,16 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Fetches a horse's information.
+     * Fetches and parses a horse's profile information.
      *
-     * @param id - The horse's unique identifier.
-     * @param refresh - Whether to force a cache refresh. Defaults to `false`.
-     * @returns A promise that resolves with the horse's information.
-     * @throws If the horse's information cannot be parsed.
+     * Extracts the horse's identity, pedigree references, ownership, preferences, racing
+     * performance, and achievements.
+     *
+     * @param id The horse's unique identifier.
+     * @param refresh Whether to bypass the response cache. Defaults to `false`.
+     * @returns A promise resolving to the parsed horse.
+     * @throws {Error} If the profile cannot be fetched or its required information cannot be
+     *                 parsed.
      */
     async getHorse(id: number, refresh: boolean = false): Promise<Horse> {
         const doc = parseHTML(await this.fetch(
@@ -198,16 +205,29 @@ export class HarnessNationAPI {
                 };
             }, {});
 
+        const preferences = querySelectorAll(doc, '.hn-horse-preferences .hn-horse-preference-item')
+            .reduce<DataRecord>((preferences, el) => {
+                const label = el.querySelector('dt')?.textContent.trim();
+
+                return !label ? preferences : {
+                    ...preferences,
+                    [toCamelCase(label)]: el.querySelector('dd')?.textContent.trim(),
+                };
+            }, {});
+
         if (
-            !horseId
-            || !horseName
-            || !ownerEl
-            || !ownerId
-            || !breederEl
-            || !breederId
-            || !facts.age
-            || !facts.gender
-            || !facts.location
+            !horseId ||
+            !horseName ||
+            !ownerEl ||
+            !ownerId ||
+            !breederEl ||
+            !breederId ||
+            !facts.age ||
+            !facts.gender ||
+            !facts.location ||
+            !preferences.gait ||
+            !preferences.track
+
         )
             throw new Error(`Unable to parse info horse ${id}`);
 
@@ -249,6 +269,7 @@ export class HarnessNationAPI {
             name: horseName,
             sire: ancestors[0] ?? null,
             dam: ancestors[1] ?? null,
+            damSire: ancestors[2] ?? null,
             breeder: {
                 id: Number(breederId),
                 name: breederEl.textContent.trim(),
@@ -259,19 +280,22 @@ export class HarnessNationAPI {
             },
             age: Number(facts.age),
             gender: toHorseGender(facts.gender),
-            stable: toHorseStableStatus(facts.location),
+            gait: toHorseGait(preferences.gait),
+            trackSize: toTrackSize(preferences.track),
+            stable: toHorseBarn(facts.location),
             starts,
-            firsts,
-            seconds,
-            thirds,
+            wins: firsts,
+            places: seconds,
+            shows: thirds,
             earnings: toCurrency(performance.lifetimeEarnings) ?? 0,
             stakesEarnings: toCurrency(performance.lifetimeStakesEarnings) ?? 0,
             stakesFinalStarts: stakesStarts,
-            stakesFinalFirsts: stakesFirsts,
-            stakesFinalSeconds: stakesSeconds,
-            stakesFinalThirds: stakesThirds,
+            stakesFinalWins: stakesFirsts,
+            stakesFinalPlaces: stakesSeconds,
+            stakesFinalShows: stakesThirds,
             stakesFinalEarnings: toCurrency(performance.lifetimeStakesFinalsEarnings) ?? 0,
             mark: !facts.lifetimeMark?.trim() ? null : timeToSeconds(facts.lifetimeMark),
+            breedingGrade: toHorseBreedingGrade(doc.querySelector('.hn-roster-grade')?.textContent.trim()),
             hallOfFame: doc.querySelector('.hn-hof-trophy') != null,
             overallAwardWinner: doc.querySelector('.hn-profile-trophy[aria-label="Overall annual awards"]') != null,
             conferenceAwardWinner: doc.querySelector('.hn-profile-trophy[aria-label="Conference annual awards"]') != null,
@@ -282,12 +306,14 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Fetches a horse's pedigree.
+     * Fetches and parses a horse's pedigree.
      *
-     * @param id - The horse's unique identifier.
-     * @param refresh - Whether to force a cache refresh. Defaults to `false`.
-     * @returns A promise that resolves with the horse's pedigree, including unpopulated positions.
-     * @throws If authentication fails or the CSRF token cannot be obtained.
+     * Returns ancestors in pedigree order, including unpopulated positions.
+     *
+     * @param id The horse's unique identifier.
+     * @param refresh Whether to bypass the response cache. Defaults to `false`.
+     * @returns A promise resolving to the horse's ancestors.
+     * @throws {Error} If the pedigree contains invalid or unparseable ancestor information.
      */
     async getPedigree(id: number, refresh: boolean = false): Promise<Array<Ancestor>> {
         const doc = parseHTML(await this.fetch(
@@ -299,7 +325,7 @@ export class HarnessNationAPI {
             .filter(el => el.getAttribute('data-generation') != '0')
             .map((el, index) => {
                 const type = el.getAttribute('data-line');
-                const generation = el.getAttribute('data-generation');
+                const generation = toNumber(el.getAttribute('data-generation'));
                 const unknown = el.getAttribute('data-unknown');
 
                 if (!type || !generation)
@@ -311,13 +337,13 @@ export class HarnessNationAPI {
                 if (unknown != null) {
                     return {
                         type,
-                        generation: Number(generation.trim()),
+                        generation,
                         position: index,
                     };
                 }
 
                 const nameEl = el.querySelector('.hn-pedigree-name');
-                const horseId = nameEl?.getAttribute('href')?.split('/').pop();
+                const horseId = toNumber(nameEl?.getAttribute('href')?.split('/').pop());
                 const horseName = nameEl?.textContent;
                 const mark = el.querySelector('.hn-pedigree-meta')?.textContent.replace(/.*?Mark:\s*(\d+:\d+\.\d+).*/i, '$1');
                 const achievements = el.querySelector('.hn-pedigree-achievements');
@@ -326,7 +352,7 @@ export class HarnessNationAPI {
                     throw new Error(`Unable to parse pedigree for horse ${id}`);
 
                 return {
-                    id: Number(horseId.trim()),
+                    id: horseId,
                     name: horseName.trim(),
                     mark: !mark ? null : timeToSeconds(mark),
                     hallOfFame: achievements?.querySelector('[aria-label="Hall of Fame"]') != null,
@@ -336,18 +362,22 @@ export class HarnessNationAPI {
                     stakesRunnerUp: achievements?.querySelector('[aria-label="Stakes final seconds"]') != null,
                     stakesThirdPlace: achievements?.querySelector('[aria-label="Stakes final thirds"]') != null,
                     type,
-                    generation: Number(generation.trim()),
+                    generation,
                     position: index,
                 };
             });
     }
 
     /**
-     * Fetches a horse's progeny list.
+     * Fetches and parses a horse's complete progeny list.
      *
-     * @param id - The horse's unique identifier.
-     * @param refresh - Whether to force a cache refresh. Defaults to `false`.
-     * @returns A promise that resolves with the horse's progeny.
+     * Automatically retrieves subsequent pages when the progeny list is paginated. Duplicate
+     * horses encountered across pages are excluded.
+     *
+     * @param id The horse's unique identifier.
+     * @param refresh Whether to bypass the response cache. Defaults to `false`.
+     * @returns A promise resolving to the horse's progeny.
+     * @throws {Error} If a progeny entry cannot be parsed.
      */
     async getProgenyList(id: number, refresh: boolean = false): Promise<Array<Progeny>> {
         const baseUrl = `https://www.harnessnation.com/horse/${id}/details/progeny?sort=horse_name&direction=asc&per_page=100`;
@@ -398,9 +428,12 @@ export class HarnessNationAPI {
                     ageString,
                     gender,
                     stable,
+                    gait,
+                    trackSize,
                 ] = row.children[3].textContent
-                    .match(/(\d+)yo (\S+) · (\S+ Stable)/)
-                    ?.slice(1, 4) ?? [];
+                    .trim()
+                    .match(/(\d+)yo (\S+) · (\S+ Stable)(?:\s*(\S+) · (\S* Mile))?/is)
+                    ?.slice(1) ?? [];
 
                 const age = toNumber(ageString);
                 const [starts, firsts, seconds, thirds] = parseRecord(row.children[4].textContent);
@@ -410,7 +443,7 @@ export class HarnessNationAPI {
                     stakesEarnings,
                     stakesFinalEarnings,
                 ] = row.children.slice(5, 8)
-                    .map(el => el.textContent.trim());;
+                    .map(el => el.textContent.trim());
 
                 if (
                     !refs.sire
@@ -422,34 +455,41 @@ export class HarnessNationAPI {
                 )
                     throw new Error(`Unable to parse progeny list for horse ${id}`);
 
-                progeny.push(
-                    {
-                        id: horseId,
-                        name: horseName,
-                        sire: refs.sire,
-                        dam: refs.dam,
-                        breeder: refs.breeder,
-                        owner: refs.owner ?? null,
-                        age,
-                        gender: toHorseGender(gender),
-                        stable: toHorseStableStatus(stable),
-                        starts,
-                        firsts,
-                        seconds,
-                        thirds,
-                        earnings: toCurrency(earnings) ?? 0,
-                        stakesEarnings: toCurrency(stakesEarnings) ?? 0,
-                        stakesFinalEarnings: toCurrency(stakesFinalEarnings) ?? 0,
-                        mark: !mark || mark === '-' ? null : timeToSeconds(mark),
-                        hallOfFame: row.querySelector('[aria-label="Hall of Fame"]') != null,
-                        overallAwardWinner: row.querySelector('[aria-label="Overall annual awards"]') != null,
-                        conferenceAwardWinner: row.querySelector('[aria-label="Conference annual awards"]') != null,
-                        stakesWinner: row.querySelector('[aria-label="Stakes final wins"]') != null,
-                        stakesRunnerUp: row.querySelector('[aria-label="Stakes final seconds"]') != null,
-                        stakesThirdPlace: row.querySelector('[aria-label="Stakes final thirds"]') != null,
-                    }
-                );
 
+                const prog: Progeny = {
+                    id: horseId,
+                    name: horseName,
+                    sire: refs.sire,
+                    dam: refs.dam,
+                    breeder: refs.breeder,
+                    owner: refs.owner ?? null,
+                    age,
+                    gender: toHorseGender(gender),
+                    stable: toHorseBarn(stable),
+                    starts,
+                    wins: firsts,
+                    places: seconds,
+                    shows: thirds,
+                    earnings: toCurrency(earnings) ?? 0,
+                    stakesEarnings: toCurrency(stakesEarnings) ?? 0,
+                    stakesFinalEarnings: toCurrency(stakesFinalEarnings) ?? 0,
+                    mark: !mark || mark === '-' ? null : timeToSeconds(mark),
+                    breedingGrade: toHorseBreedingGrade(row.querySelector('.hn-roster-grade')?.textContent),
+                    hallOfFame: row.querySelector('[aria-label="Hall of Fame"]') != null,
+                    overallAwardWinner: row.querySelector('[aria-label="Overall annual awards"]') != null,
+                    conferenceAwardWinner: row.querySelector('[aria-label="Conference annual awards"]') != null,
+                    stakesWinner: row.querySelector('[aria-label="Stakes final wins"]') != null,
+                    stakesRunnerUp: row.querySelector('[aria-label="Stakes final seconds"]') != null,
+                    stakesThirdPlace: row.querySelector('[aria-label="Stakes final thirds"]') != null,
+                };
+
+                if (gait)
+                    prog.gait = toHorseGait(gait);
+
+                if (trackSize)
+                    prog.trackSize = toTrackSize(trackSize);
+
+                progeny.push(prog);
                 progenyIds.push(horseId);
             }
         }
@@ -458,11 +498,14 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Fetches a horse's progeny report.
+     * Fetches and parses a horse's progeny performance report.
      *
-     * @param id - The ID of the horse.
-     * @param refresh - Whether to force a cache refresh. Defaults to `false`.
-     * @returns A promise that resolves to the horse's progeny report.
+     * Extracts aggregate statistics covering progeny numbers, racing performance, earnings, and
+     * stakes finals results.
+     *
+     * @param id The horse's unique identifier.
+     * @param refresh Whether to bypass the response cache. Defaults to `false`.
+     * @returns A promise resolving to the horse's progeny report.
      */
     async getProgenyReport(id: number, refresh: boolean = false): Promise<ProgenyReport> {
         const doc = parseHTML(await this.fetch(
@@ -520,11 +563,15 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Fetches a horse's race history.
-     * 
-     * @param id - The id of the horse.
-     * @param refresh - A flag to control whether to force a cache refresh. Defaults to `false`.
-     * @returns A promise that resolves with the HTML content of the race history page.
+     * Fetches and parses a horse's race history.
+     *
+     * Extracts race details including dates, conditions, conference, track characteristics,
+     * finishing positions, times, and earnings.
+     *
+     * @param id The horse's unique identifier.
+     * @param refresh Whether to bypass the response cache. Defaults to `false`.
+     * @returns A promise resolving to the horse's race history.
+     * @throws {Error} If a race entry cannot be parsed.
      */
     async getRaceHistory(id: number, refresh: boolean = false): Promise<RaceList> {
         const doc = parseHTML(await this.fetch(
@@ -563,14 +610,14 @@ export class HarnessNationAPI {
                 return {
                     id: raceId,
                     date: new Date(dateEl.textContent.trim().replace(/^\S*\s+(\S+)\s+(\d+)\S*,\s+(\d+)$/, '$1 $2, $3')),
-                    conference: conference as Conference,
+                    conference: toConference(conference),
                     name: elim != null ? titleEl.textContent.trim().replace(/ Elim$/, '') : titleEl.textContent.trim(),
                     stake: el.querySelector('[title="Premium only"]') != null,
                     elim: elim != null,
-                    age: age.toLowerCase() as AgeCondition,
+                    age: toAgeCondition(age),
                     condition: condition.trim(),
                     gait: metaEls[1].textContent.trim().toLowerCase() === 'trotting' ? 'trot' : 'pace',
-                    trackSize: metaEls[2].textContent.trim().toLowerCase().replace(/ mile$/, '') as TrackSize,
+                    trackSize: toTrackSize(metaEls[2].textContent),
                     trackCondition: metaEls[3].textContent.trim().toLowerCase(),
                     purse,
                     finish,
@@ -582,23 +629,26 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Removes expired entries from the API response cache.
+     * Removes expired entries from the response cache.
      *
-     * @returns A promise that resolves when cache pruning is complete.
+     * @returns A promise resolving when cache pruning is complete.
      */
     async pruneCache(): Promise<void> {
         await this.#cache.prune()
     }
 
     /**
-     * A wrapper around the native fetch API that intercepts retriable response codes to trigger
-     * automatic exponential backoff retries.
-     * 
-     * Response text is mutated to normalize some HTML entities such as `&nbsp;` and `&#039;`.
-
-     * @param input - The URL or request to fetch.
-     * @param init - The fetch request options.
-     * @returns A promise that resolves with the normalized HTML string.
+     * Dispatches an HTTP request using the native Fetch API.
+     *
+     * Applies the configured referrer and request options, tracks outbound requests, and
+     * automatically retries eligible HTTP responses using exponential backoff.
+     *
+     * Normalizes selected HTML entities in the response text before returning it.
+     *
+     * @param input The URL or request to fetch.
+     * @param init Optional fetch configuration, including retry options.
+     * @returns A promise resolving to the normalized response HTML.
+     * @throws {Error} If the request fails or the retry threshold is exceeded.
      */
     async #fetch(
         input: string | URL | globalThis.Request,
@@ -648,12 +698,12 @@ export class HarnessNationAPI {
     /**
      * Determines whether an HTTP response status should trigger a request retry.
      *
-     * Uses the custom `retryOn` predicate when provided; otherwise, retries
-     * responses with status codes 408, 425, 429, 500, 502, 503, or 504.
+     * Uses the custom `retryOn` predicate when provided; otherwise, uses the client's default set
+     * of retryable HTTP status codes.
      *
-     * @param status - The HTTP response status code.
-     * @param init - Optional request configuration containing a custom retry predicate.
-     * @returns Whether the request should be retried.
+     * @param status The HTTP response status code.
+     * @param init Optional request configuration containing a custom retry predicate.
+     * @returns Whether the response status should trigger a retry.
      */
     #shouldRetry(status: number, init?: HarnessNationAPIRequestInit): boolean {
         if (init?.retryOn) return init.retryOn(status);
@@ -661,12 +711,16 @@ export class HarnessNationAPI {
     }
 
     /**
-     * Initiates an exponential backoff cooling period after a retriable response status code.
-     * 
-     * Multiplies the baseline time by 2^retryCount.
-     * 
-     * @param res - The request response.
-     * @throws {Error} If the maximum retry threshold is exceeded.
+     * Initiates an exponential backoff cooling period after a retryable response.
+     *
+     * Respects the server's `Retry-After` header when valid; otherwise, calculates the delay using
+     * the configured base delay and current retry count.
+     *
+     * Concurrent requests share the same active backoff period.
+     *
+     * @param res The HTTP response that triggered the backoff.
+     * @returns A promise resolving when the cooling period ends.
+     * @throws {Error} If the maximum retry threshold has been exceeded.
      */
     #startBackoff(res: Response): Promise<void> {
         if (this.#backoff != null)

@@ -54,11 +54,11 @@ export interface CacheStore {
 /**
  * An IndexedDB-backed store for caching API responses.
  *
- * Cache initialization is asynchronous. Operations wait for initialization
- * to complete before accessing the database.
+ * Cache initialization is asynchronous. Operations wait for initialization to complete before
+ * accessing the database.
  *
- * Caching is disabled when IndexedDB is unavailable, the environment is
- * a mobile OS, or the configured default TTL is below 60 seconds.
+ * Caching is disabled when IndexedDB is unavailable, the environment is a mobile OS, or the
+ * configured default TTL is below 60 seconds.
  */
 export class IndexedDBCache implements CacheStore {
     #db?: IDBDatabase;
@@ -68,8 +68,8 @@ export class IndexedDBCache implements CacheStore {
     /**
      * Creates an IndexedDB response cache.
      *
-     * @param ttl The default time to live for entries, in milliseconds.
-     * Defaults to four hours. Values below 60 seconds disable caching.
+     * @param ttl The default time to live for entries, in milliseconds. Defaults to four hours.
+     *            Values below 60 seconds disable caching.
      * @throws {RangeError} If the TTL is negative or not finite.
      */
     constructor(ttl: number = 14_400_000) {
@@ -90,8 +90,8 @@ export class IndexedDBCache implements CacheStore {
     /**
      * Opens the database and prepares its object store.
      *
-     * Resolves without a database when caching is unavailable or initialization
-     * fails. Errors are logged.
+     * Resolves without a database when caching is unavailable or initialization fails. Errors are
+     * logged.
      */
     #initialize(): Promise<void> {
         if (typeof indexedDB === 'undefined')
@@ -172,7 +172,7 @@ export class IndexedDBCache implements CacheStore {
                         if (this.#db === db)
                             this.#db = undefined;
 
-                        db.close();                        
+                        db.close();
                     });
 
                     resolve();
@@ -260,8 +260,8 @@ export class IndexedDBCache implements CacheStore {
     /**
      * Removes one or more entries from the cache.
      *
-     * All keys are deleted within a single transaction.
-     * Resolves without performing an operation when caching is unavailable.
+     * All keys are deleted within a single transaction. Resolves without performing an operation
+     * when caching is unavailable.
      *
      * @param key The first key to remove.
      * @param keys Additional keys to remove.
@@ -280,8 +280,8 @@ export class IndexedDBCache implements CacheStore {
     /**
      * Retrieves a cached response.
      *
-     * Expired entries are treated as cache misses and removed.
-     * Resolves with `undefined` when caching is unavailable.
+     * Expired entries are treated as cache misses and removed. Resolves with `undefined` when
+     * caching is unavailable.
      *
      * @param key The key of the entry to retrieve.
      * @returns The cached value, or `undefined` if the entry is missing, expired, or unavailable.
@@ -347,8 +347,8 @@ export class IndexedDBCache implements CacheStore {
     /**
      * Stores a response in the cache.
      *
-     * The entry's expiration timestamp is calculated from the current time
-     * and the specified TTL, or the cache's default TTL when omitted.
+     * The entry's expiration timestamp is calculated from the current time and the specified TTL,
+     * or the cache's default TTL when omitted.
      *
      * Resolves without performing an operation when caching is unavailable.
      *

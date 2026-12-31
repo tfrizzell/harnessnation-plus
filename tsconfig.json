@@ -1,24 +1,33 @@
 {
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "noEmit": true,
-        "types": ["chrome", "node"],
-        "paths": {
-            "@mocks/*": ["./tests/mocks/*"],
-            "@src/*": ["./src/*"],
-            "@tests/*": ["./tests/*"]
-        },
-        "ignoreDeprecations": "6.0"
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["chrome", "node"],
+    "paths": {
+      "@api": ["./src/api"],
+      "@api/*": ["./src/api/*"],
+      "@domain": ["./src/types/domain/index.ts"],
+      "@domain/*": ["./src/types/domain/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@mocks/*": ["./tests/mocks/*"],
+      "@persistence": ["./src/types/persistence/index.ts"],
+      "@persistence/*": ["./src/types/persistence/*"],
+      "@scripts/*": ["./src/scripts/*"],
+      "@src/*": ["./src/*"],
+      "@tests/*": ["./tests/*"],
+      "@vendor/*": ["./src/vendor/*"]
     },
-    "include": [
-        "src/**/*",
-        "tests/**/*",
-        "global.setup.ts",
-        "vitest.config.ts",
-        "vitest.setup.ts"
-    ],
-    "watchOptions": {
-        "watchFile": "DynamicPriorityPolling",
-        "watchDirectory": "DynamicPriorityPolling"
-    }
+    "ignoreDeprecations": "6.0"
+  },
+  "include": [
+    "src/**/*",
+    "tests/**/*",
+    "global.setup.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ],
+  "watchOptions": {
+    "watchFile": "DynamicPriorityPolling",
+    "watchDirectory": "DynamicPriorityPolling"
+  }
 }

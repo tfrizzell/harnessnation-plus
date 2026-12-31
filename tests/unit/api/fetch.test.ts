@@ -1,8 +1,7 @@
-// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '@mocks/fetch';
 
-import { HarnessNationAPI } from '@src/api/client';
+import { HarnessNationAPI } from '@api/client';
 
 function createAPI() {
     return new HarnessNationAPI({

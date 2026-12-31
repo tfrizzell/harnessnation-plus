@@ -1,14 +1,27 @@
+import type { HorseBarn } from './barn.js';
+import type { HorseGait } from './gait.js';
 import type { StableReference } from './stable.js';
+import type { StallionScore } from './stallion-score.js';
+import type { TrackSize } from './track.js';
+
+/**
+ * Represents a horse's breeding grade.
+ */
+export type HorseBreedingGrade =
+    | 'A+'
+    | 'A'
+    | 'B+'
+    | 'B'
+    | 'C+'
+    | 'C'
+    | 'D+'
+    | 'D'
+    | 'E+';
 
 /**
  * Represents a horse's gender.
  */
 export type HorseGender = 'male' | 'female' | 'gelding';
-
-/**
- * Represents the stable assignment of a horse.
- */
-export type HorseStableStatus = 'main' | 'breeding' | 'retired';
 
 /**
  * Represents a reference to a horse.
@@ -31,6 +44,9 @@ export interface Horse extends HorseReference {
     /** The horse's dam, or `null` if unknown. */
     dam: HorseReference | null;
 
+    /** The horse's maternal grandsire, or `null` if unknown. */
+    damSire: HorseReference | null;
+
     /** The horse's breeder. */
     breeder: StableReference;
 
@@ -43,44 +59,53 @@ export interface Horse extends HorseReference {
     /** The horse's gender. */
     gender: HorseGender;
 
-    /** The horse's current stable status. */
-    stable: HorseStableStatus;
+    /** The horse's preferred gait. */
+    gait: HorseGait;
+
+    /** The horse's preferred track size. */
+    trackSize: TrackSize;
+
+    /** The horse's current stable assignment. */
+    stable: HorseBarn;
 
     /** Number of lifetime starts. */
     starts: number;
 
     /** Number of lifetime first-place finishes. */
-    firsts: number;
+    wins: number;
 
     /** Number of lifetime second-place finishes. */
-    seconds: number;
+    places: number;
 
     /** Number of lifetime third-place finishes. */
-    thirds: number;
+    shows: number;
 
-    /** Total lifetime earnings. */
+    /** Total lifetime race earnings. */
     earnings: number;
 
-    /** Total earnings from stakes races. */
+    /** Total lifetime earnings from stakes races. */
     stakesEarnings: number;
 
-    /** Number of lifetime stakes final starts. */
+    /** Number of lifetime starts in stakes race finals. */
     stakesFinalStarts: number;
 
-    /** Number of lifetime first-place finishes in stakes finals. */
-    stakesFinalFirsts: number;
+    /** Number of lifetime first-place finishes in stakes race finals. */
+    stakesFinalWins: number;
 
-    /** Number of lifetime second-place finishes in stakes finals. */
-    stakesFinalSeconds: number;
+    /** Number of lifetime second-place finishes in stakes race finals. */
+    stakesFinalPlaces: number;
 
-    /** Number of lifetime third-place finishes in stakes finals. */
-    stakesFinalThirds: number;
+    /** Number of lifetime third-place finishes in stakes race finals. */
+    stakesFinalShows: number;
 
     /** Total earnings from stakes final races. */
     stakesFinalEarnings: number;
 
     /** The horse's racing mark (record). */
     mark: number | null;
+
+    /** The horse's breeding grade, or `null` if unavailable. */
+    breedingGrade: HorseBreedingGrade | null;
 
     /** Whether the horse has been inducted into the Hall of Fame. */
     hallOfFame: boolean;
@@ -106,14 +131,31 @@ export interface Horse extends HorseReference {
  */
 export interface Progeny extends Omit<
     Horse,
+    'damSire' |
+    'gait' |
+    'trackSize' |
     'stakesFinalStarts' |
-    'stakesFinalFirsts' |
-    'stakesFinalSeconds' |
-    'stakesFinalThirds'
+    'stakesFinalWins' |
+    'stakesFinalPlaces' |
+    'stakesFinalShows'
 > {
     /** The horse's sire. */
     sire: HorseReference;
 
     /** The horse's dam. */
     dam: HorseReference;
+
+    /** The horse's preferred gait, if available in the progeny listing. */
+    gait?: HorseGait;
+
+    /** The horse's preferred track size, if available in the progeny listing. */
+    trackSize?: TrackSize;
+}
+
+/**
+ * Represents a horse with additional stallion-specific data.
+ */
+export interface Stallion extends Horse {
+    /** The HarnessNation+ stallion score and its component scores. */
+    stallionScore?: StallionScore;
 }

@@ -1,8 +1,7 @@
-// @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 
-import { IndexedDBCache } from '@src/api/cache';
+import { IndexedDBCache } from '@api/cache';
 
 
 describe('IndexedDBCache', () => {
